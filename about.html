@@ -30,10 +30,11 @@
         <a href="index.html" class="font-ofelia text-2xl md:text-3xl font-bold text-stone-800 tracking-tighter hover:opacity-60 transition">
             moori<span class="text-stone-400">.</span>
         </a>
-        <nav class="flex gap-6 md:gap-8 text-xs md:text-sm tracking-[0.2em] uppercase">
+        <nav class="flex items-baseline gap-6 md:gap-8 text-xs md:text-sm tracking-[0.2em] uppercase">
             <a href="index.html" class="text-stone-400 hover:text-stone-800 transition">Works</a>
             <a href="about.html" class="text-stone-800 border-b border-stone-800 pb-0.5">About</a>
             <a href="#contact" class="text-stone-400 hover:text-stone-800 transition">Contact</a>
+            <button id="lang-toggle" class="text-stone-400 hover:text-stone-800 transition tracking-[0.15em] pl-2 border-l border-stone-300">中文</button>
         </nav>
     </header>
 
@@ -79,6 +80,73 @@
 
     <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxjtlkcnsNAMX7Z2NdZV_15qh2fF1MoFrj9hfxpEyKCvJyA0wQS17C-xPNzVA8OC6WY/exec";
+    let lang = localStorage.getItem('lang') || 'en';
+    let aboutData = [];
+
+    const t = (item, key) => (lang === 'zh' && item[key + '_zh']) ? item[key + '_zh'] : (item[key] || '');
+    const langBtn = document.getElementById('lang-toggle');
+
+    function renderAbout() {
+        langBtn.innerText = lang === 'en' ? '中文' : 'EN';
+        const bySection = name => aboutData.filter(i => (i.Section || '').trim() === name);
+
+        const p = bySection('Profile')[0];
+        if (p) {
+            document.getElementById('about-profile').innerHTML = `
+                <div class="md:col-span-4">
+                    <div class="aspect-square w-48 md:w-full max-w-[260px] bg-stone-200 overflow-hidden">
+                        <img src="${p.Date || 'images/huan.webp'}" alt="${t(p, 'Title') || 'moori'}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-700 ease-in-out">
+                    </div>
+                </div>
+                <div class="md:col-span-8 space-y-6">
+                    <div>
+                        <h1 class="text-3xl md:text-4xl font-light text-stone-800 tracking-tight">${t(p, 'Title')}</h1>
+                        <p class="text-xs md:text-sm tracking-widest text-stone-400 uppercase mt-2">${t(p, 'Subtitle')}</p>
+                    </div>
+                    <div class="text-sm md:text-base text-stone-600 leading-loose font-light whitespace-pre-line">${t(p, 'Description')}</div>
+                </div>`;
+        }
+
+        document.getElementById('about-experience').innerHTML = bySection('Experience').map(i => `
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-8">
+                <div class="md:col-span-4 text-xs tracking-widest text-stone-400 pt-1">${i.Date || ''}</div>
+                <div class="md:col-span-8 space-y-2">
+                    <div class="text-sm md:text-base font-medium text-stone-800">${t(i, 'Title')}</div>
+                    <p class="text-xs text-stone-400 tracking-wide">${t(i, 'Subtitle')}</p>
+                    ${t(i, 'Description') ? `<p class="text-sm text-stone-600 leading-relaxed font-light pt-1 whitespace-pre-line">${t(i, 'Description')}</p>` : ''}
+                </div>
+            </div>`).join('');
+
+        document.getElementById('about-exhibitions').innerHTML = bySection('Exhibitions').map(i => `
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 items-baseline">
+                <div class="md:col-span-4 text-xs tracking-widest text-stone-400">${i.Date || ''}</div>
+                <div class="md:col-span-8 flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
+                    <div class="text-sm md:text-base font-medium text-stone-800">${t(i, 'Title')}</div>
+                    <span class="text-xs text-stone-400">${t(i, 'Subtitle')}</span>
+                </div>
+            </div>`).join('');
+
+        document.getElementById('about-education').innerHTML = bySection('Education').map(i => `
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 items-baseline">
+                <div class="md:col-span-4 text-xs tracking-widest text-stone-400">${i.Date || ''}</div>
+                <div class="md:col-span-8">
+                    <div class="text-sm md:text-base font-medium text-stone-800">${t(i, 'Title')}</div>
+                    <p class="text-xs text-stone-400 mt-1">${t(i, 'Subtitle')}</p>
+                </div>
+            </div>`).join('');
+
+        document.getElementById('about-skills').innerHTML = bySection('Skills').map(i => `
+            <div class="space-y-3">
+                <div class="text-xs tracking-widest text-stone-400 uppercase">${t(i, 'Title')}</div>
+                <div class="text-stone-600 font-light leading-relaxed whitespace-pre-line">${t(i, 'Description')}</div>
+            </div>`).join('');
+    }
+
+    langBtn.addEventListener('click', () => {
+        lang = lang === 'en' ? 'zh' : 'en';
+        localStorage.setItem('lang', lang);
+        renderAbout();
+    });
 
     fetch(API_URL)
     .then(res => res.json())
@@ -99,59 +167,10 @@
             }
         }
 
-        if (!data.About) return;
-        const bySection = name => data.About.filter(i => (i.Section || '').trim() === name);
-
-        const p = bySection('Profile')[0];
-        if (p) {
-            document.getElementById('about-profile').innerHTML = `
-                <div class="md:col-span-4">
-                    <div class="aspect-square w-48 md:w-full max-w-[260px] bg-stone-200 overflow-hidden">
-                        <img src="${p.Date || 'images/huan.webp'}" alt="${p.Title || 'moori'}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-700 ease-in-out">
-                    </div>
-                </div>
-                <div class="md:col-span-8 space-y-6">
-                    <div>
-                        <h1 class="text-3xl md:text-4xl font-light text-stone-800 tracking-tight">${p.Title || ''}</h1>
-                        <p class="text-xs md:text-sm tracking-widest text-stone-400 uppercase mt-2">${p.Subtitle || ''}</p>
-                    </div>
-                    <div class="text-sm md:text-base text-stone-600 leading-loose font-light whitespace-pre-line">${p.Description || ''}</div>
-                </div>`;
+        if (data.About) {
+            aboutData = data.About;
+            renderAbout();
         }
-
-        document.getElementById('about-experience').innerHTML = bySection('Experience').map(i => `
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-8">
-                <div class="md:col-span-4 text-xs tracking-widest text-stone-400 pt-1">${i.Date || ''}</div>
-                <div class="md:col-span-8 space-y-2">
-                    <div class="text-sm md:text-base font-medium text-stone-800">${i.Title || ''}</div>
-                    <p class="text-xs text-stone-400 tracking-wide">${i.Subtitle || ''}</p>
-                    ${i.Description ? `<p class="text-sm text-stone-600 leading-relaxed font-light pt-1 whitespace-pre-line">${i.Description}</p>` : ''}
-                </div>
-            </div>`).join('');
-
-        document.getElementById('about-exhibitions').innerHTML = bySection('Exhibitions').map(i => `
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 items-baseline">
-                <div class="md:col-span-4 text-xs tracking-widest text-stone-400">${i.Date || ''}</div>
-                <div class="md:col-span-8 flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
-                    <div class="text-sm md:text-base font-medium text-stone-800">${i.Title || ''}</div>
-                    <span class="text-xs text-stone-400">${i.Subtitle || ''}</span>
-                </div>
-            </div>`).join('');
-
-        document.getElementById('about-education').innerHTML = bySection('Education').map(i => `
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 items-baseline">
-                <div class="md:col-span-4 text-xs tracking-widest text-stone-400">${i.Date || ''}</div>
-                <div class="md:col-span-8">
-                    <div class="text-sm md:text-base font-medium text-stone-800">${i.Title || ''}</div>
-                    <p class="text-xs text-stone-400 mt-1">${i.Subtitle || ''}</p>
-                </div>
-            </div>`).join('');
-
-        document.getElementById('about-skills').innerHTML = bySection('Skills').map(i => `
-            <div class="space-y-3">
-                <div class="text-xs tracking-widest text-stone-400 uppercase">${i.Title || ''}</div>
-                <div class="text-stone-600 font-light leading-relaxed whitespace-pre-line">${i.Description || ''}</div>
-            </div>`).join('');
     });
     </script>
 </body>
