@@ -19,7 +19,7 @@
     </script>
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="antialiased selection:bg-stone-200 bg-stone-50 text-stone-800" style="font-family: 'Outfit', 'source-han-sans-tw-variable', sans-serif;">
+<body class="selection:bg-stone-200">
 
     <div class="fixed inset-0 overflow-hidden pointer-events-none">
         <div class="mist-orb orb-1"></div>
@@ -27,8 +27,7 @@
     </div>
 
     <header class="relative z-20 w-[90vw] md:w-[72vw] mx-auto pt-12 md:pt-16 pb-8 flex justify-between items-baseline">
-        <a href="index.html" class="text-2xl md:text-3xl text-stone-800 tracking-tighter hover:opacity-60 transition" 
-           style="font-family: 'ofelia-text', sans-serif; font-weight: 700;">
+        <a href="index.html" class="font-ofelia text-2xl md:text-3xl font-bold text-stone-800 tracking-tighter hover:opacity-60 transition">
             moori<span class="text-stone-400">.</span>
         </a>
         <nav class="flex gap-6 md:gap-8 text-xs md:text-sm tracking-[0.2em] uppercase">
@@ -69,9 +68,7 @@
     <footer id="contact" class="py-16 md:py-24 relative z-10 bg-stone-50 border-t border-stone-100 mt-12">
         <div class="w-[90vw] md:w-[72vw] mx-auto">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-6">
-                <div id="footer-logo" class="text-4xl md:text-5xl font-light text-stone-800 tracking-tighter" 
-                     style="font-family: 'ofelia-text', 'source-han-sans-tw-variable', sans-serif;">
-                </div>
+                <div id="footer-logo" class="font-ofelia text-4xl md:text-5xl font-light text-stone-800 tracking-tighter"></div>
                 <nav id="footer-links-container" class="flex flex-wrap justify-start md:justify-end gap-x-6 gap-y-2"></nav>
             </div>
             <div class="border-t border-stone-200 pt-8 text-center">
@@ -86,7 +83,6 @@
     fetch(API_URL)
     .then(res => res.json())
     .then(data => {
-        // 同步頁尾（與首頁共用 LandingArea）
         if (data.LandingArea) {
             const getVal = key => (data.LandingArea.find(i => i.Key === key) || {}).Value || '';
             document.getElementById('footer-logo').innerText = getVal('FooterLogo') || 'moori.';
@@ -106,7 +102,6 @@
         if (!data.About) return;
         const bySection = name => data.About.filter(i => (i.Section || '').trim() === name);
 
-        // 1. Profile
         const p = bySection('Profile')[0];
         if (p) {
             document.getElementById('about-profile').innerHTML = `
@@ -124,38 +119,34 @@
                 </div>`;
         }
 
-        // 2. Experience
         document.getElementById('about-experience').innerHTML = bySection('Experience').map(i => `
             <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-8">
                 <div class="md:col-span-4 text-xs tracking-widest text-stone-400 pt-1">${i.Date || ''}</div>
                 <div class="md:col-span-8 space-y-2">
                     <h3 class="text-base md:text-lg font-medium text-stone-800">${i.Title || ''}</h3>
                     <p class="text-xs text-stone-400 tracking-wide">${i.Subtitle || ''}</p>
-                    <p class="text-sm text-stone-600 leading-relaxed font-light pt-1 whitespace-pre-line">${i.Description || ''}</p>
+                    ${i.Description ? `<p class="text-sm text-stone-600 leading-relaxed font-light pt-1 whitespace-pre-line">${i.Description}</p>` : ''}
                 </div>
             </div>`).join('');
 
-        // 3. Exhibitions
         document.getElementById('about-exhibitions').innerHTML = bySection('Exhibitions').map(i => `
             <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 items-baseline">
                 <div class="md:col-span-4 text-xs tracking-widest text-stone-400">${i.Date || ''}</div>
                 <div class="md:col-span-8 flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
-                    <span class="text-sm md:text-base text-stone-800 font-medium">${i.Title || ''}</span>
+                    <h3 class="text-base md:text-lg font-medium text-stone-800">${i.Title || ''}</h3>
                     <span class="text-xs text-stone-400">${i.Subtitle || ''}</span>
                 </div>
             </div>`).join('');
 
-        // 4. Education
         document.getElementById('about-education').innerHTML = bySection('Education').map(i => `
             <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 items-baseline">
                 <div class="md:col-span-4 text-xs tracking-widest text-stone-400">${i.Date || ''}</div>
                 <div class="md:col-span-8">
-                    <h3 class="text-sm md:text-base font-medium text-stone-800">${i.Title || ''}</h3>
+                    <h3 class="text-base md:text-lg font-medium text-stone-800">${i.Title || ''}</h3>
                     <p class="text-xs text-stone-400 mt-1">${i.Subtitle || ''}</p>
                 </div>
             </div>`).join('');
 
-        // 5. Skills
         document.getElementById('about-skills').innerHTML = bySection('Skills').map(i => `
             <div class="space-y-3">
                 <h3 class="text-xs tracking-widest text-stone-400 uppercase">${i.Title || ''}</h3>
