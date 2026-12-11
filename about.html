@@ -123,7 +123,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-8">
                 <div class="md:col-span-4 text-xs tracking-widest text-stone-400 pt-1">${i.Date || ''}</div>
                 <div class="md:col-span-8 space-y-2">
-                    <h3 class="text-base md:text-lg font-medium text-stone-800">${i.Title || ''}</h3>
+                    <div class="text-sm md:text-base font-medium text-stone-800">${i.Title || ''}</div>
                     <p class="text-xs text-stone-400 tracking-wide">${i.Subtitle || ''}</p>
                     ${i.Description ? `<p class="text-sm text-stone-600 leading-relaxed font-light pt-1 whitespace-pre-line">${i.Description}</p>` : ''}
                 </div>
@@ -133,7 +133,7 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 items-baseline">
                 <div class="md:col-span-4 text-xs tracking-widest text-stone-400">${i.Date || ''}</div>
                 <div class="md:col-span-8 flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1">
-                    <h3 class="text-base md:text-lg font-medium text-stone-800">${i.Title || ''}</h3>
+                    <div class="text-sm md:text-base font-medium text-stone-800">${i.Title || ''}</div>
                     <span class="text-xs text-stone-400">${i.Subtitle || ''}</span>
                 </div>
             </div>`).join('');
@@ -142,14 +142,14 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-8 items-baseline">
                 <div class="md:col-span-4 text-xs tracking-widest text-stone-400">${i.Date || ''}</div>
                 <div class="md:col-span-8">
-                    <h3 class="text-base md:text-lg font-medium text-stone-800">${i.Title || ''}</h3>
+                    <div class="text-sm md:text-base font-medium text-stone-800">${i.Title || ''}</div>
                     <p class="text-xs text-stone-400 mt-1">${i.Subtitle || ''}</p>
                 </div>
             </div>`).join('');
 
         document.getElementById('about-skills').innerHTML = bySection('Skills').map(i => `
             <div class="space-y-3">
-                <h3 class="text-xs tracking-widest text-stone-400 uppercase">${i.Title || ''}</h3>
+                <div class="text-xs tracking-widest text-stone-400 uppercase">${i.Title || ''}</div>
                 <div class="text-stone-600 font-light leading-relaxed whitespace-pre-line">${i.Description || ''}</div>
             </div>`).join('');
     });
