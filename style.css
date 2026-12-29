@@ -92,3 +92,11 @@ h1, h2, h3, .font-ofelia {
         transform: translateY(0);
     }
 }
+
+/* 作品標題太長、超出格子時顯示「…」（行數由 index.html 的 initTitleClamp 計算） */
+.cell-title.is-clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex-shrink: 0;
+}
