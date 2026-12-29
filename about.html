@@ -54,22 +54,22 @@
             <p class="text-stone-400 text-sm">載入中...</p>
         </section>
 
-        <section>
+        <section hidden>
             <h2 class="text-xs tracking-widest text-stone-400 mb-10 uppercase border-b border-stone-200 pb-2">Experience</h2>
             <div id="about-experience" class="space-y-10"></div>
         </section>
 
-        <section>
+        <section hidden>
             <h2 class="text-xs tracking-widest text-stone-400 mb-10 uppercase border-b border-stone-200 pb-2">Exhibitions</h2>
             <div id="about-exhibitions" class="space-y-6"></div>
         </section>
 
-        <section>
+        <section hidden>
             <h2 class="text-xs tracking-widest text-stone-400 mb-10 uppercase border-b border-stone-200 pb-2">Education</h2>
             <div id="about-education" class="space-y-6"></div>
         </section>
 
-        <section>
+        <section hidden>
             <h2 class="text-xs tracking-widest text-stone-400 mb-10 uppercase border-b border-stone-200 pb-2">Skills & Tools</h2>
             <div id="about-skills" class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm"></div>
         </section>
@@ -150,6 +150,15 @@
                 <div class="text-xs tracking-widest text-stone-400 uppercase">${t(i, 'Title')}</div>
                 <div class="text-stone-600 font-light leading-relaxed whitespace-pre-line">${t(i, 'Description')}</div>
             </div>`).join('');
+
+        // 沒有內容（或都設成草稿）的區塊，連標題一起隱藏
+        const profile = document.getElementById('about-profile');
+        profile.hidden = !p;
+        profile.style.display = p ? '' : 'none'; // grid 樣式會蓋過 hidden，所以這裡直接設定
+        ['experience', 'exhibitions', 'education', 'skills'].forEach(name => {
+            const list = document.getElementById(`about-${name}`);
+            list.closest('section').hidden = list.children.length === 0;
+        });
     }
 
     langBtn.addEventListener('click', () => {
