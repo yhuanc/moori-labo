@@ -111,7 +111,7 @@
     <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxjtlkcnsNAMX7Z2NdZV_15qh2fF1MoFrj9hfxpEyKCvJyA0wQS17C-xPNzVA8OC6WY/exec";
 
-    const titleTextClass = "text-xl sm:text-2xl lg:text-lg xl:text-xl 2xl:text-3xl text-stone-800 tracking-[0em] font-medium text-left leading-none w-full break-words";
+    const titleTextClass = "text-xl sm:text-2xl lg:text-lg xl:text-xl 2xl:text-3xl text-stone-800 tracking-[0em] font-medium text-left leading-none w-full break-words cell-title";
 
     fetch(API_URL)
     .then(response => response.json())
@@ -273,7 +273,7 @@
                             </div>
 
                             <div class="absolute inset-0 bg-stone-900/40 hidden sm:flex lg:hidden flex-col justify-center items-center p-4 z-20 pointer-events-none transition-opacity duration-500 opacity-0 group-hover:opacity-100">
-                                <h3 class="text-white text-2xl tracking-wide font-medium uppercase text-center leading-none break-words" style="font-family: 'Outfit', sans-serif;">
+                                <h3 class="text-white text-2xl tracking-wide font-medium uppercase text-center leading-none break-words cell-title" style="font-family: 'Outfit', sans-serif;">
                                     ${item.CourseName || ''}
                                 </h3>
                             </div>
@@ -300,8 +300,55 @@
             });
         }
 
+        initTitleClamp();
         initJellyWobble();
     });
+
+    // 標題超出格子時，在最後一行放得下的地方顯示「…」
+    function initTitleClamp() {
+        const titles = document.querySelectorAll('.cell-title');
+
+        function clampTitle(title) {
+            // 先還原再量，視窗變寬時「…」才會自動消失
+            title.classList.remove('is-clamped');
+            title.style.webkitLineClamp = '';
+            title.style.lineHeight = '';
+
+            const cell = title.parentElement;
+            const available = cell.clientHeight - parseFloat(getComputedStyle(cell).paddingTop);
+            let lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+            if (!(available > 0) || !(lineHeight > 0) || title.offsetHeight <= available + 1) return;
+
+            // 手機版行距等於字高，截斷時會切到 g、y 的下緣，所以稍微放寬
+            const minLineHeight = parseFloat(getComputedStyle(title).fontSize) * 1.15;
+            if (lineHeight < minLineHeight) {
+                lineHeight = minLineHeight;
+                title.style.lineHeight = `${lineHeight}px`;
+            }
+
+            let lines = Math.max(1, Math.floor((available + 1) / lineHeight));
+
+            // 最後一行剛好是空行時往上收，避免「…」單獨占一行
+            const range = document.createRange();
+            range.selectNodeContents(title);
+            const top = title.getBoundingClientRect().top;
+            const textLines = new Set(Array.from(range.getClientRects())
+                .filter(rect => rect.width > 1)
+                .map(rect => Math.floor((rect.top + rect.height / 2 - top) / lineHeight) + 1));
+            while (lines > 1 && !textLines.has(lines)) lines--;
+
+            title.style.webkitLineClamp = lines;
+            title.classList.add('is-clamped');
+        }
+
+        const observer = new ResizeObserver(entries => {
+            entries.forEach(entry => entry.target.querySelectorAll(':scope > .cell-title').forEach(clampTitle));
+        });
+        titles.forEach(title => observer.observe(title.parentElement));
+
+        // 字體載入後換行位置會變，重新計算一次
+        document.fonts.addEventListener('loadingdone', () => titles.forEach(clampTitle));
+    }
 
     // 🚀 終極雙引擎：Q彈物理 (Spring) + 微震阻尼 (Jitter) —— 【優雅慢速版】
     function initJellyWobble() {
