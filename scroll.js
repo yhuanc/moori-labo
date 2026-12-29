@@ -1,8 +1,8 @@
 // 點選單的 #連結 時，慢慢起步、加速、再緩緩停下
 (function () {
     // 想調整快慢就改這兩個數字（毫秒）
-    const MIN_DURATION = 1800; // 距離短時
-    const MAX_DURATION = 3000; // 距離長時
+    const MIN_DURATION = 1200; // 距離短時
+    const MAX_DURATION = 2000; // 距離長時
 
     const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     let frame = null;
@@ -21,7 +21,7 @@
             document.documentElement.scrollHeight - window.innerHeight
         );
         const distance = Math.abs(endY() - startY);
-        const duration = Math.min(MAX_DURATION, Math.max(MIN_DURATION, distance * 0.9));
+        const duration = Math.min(MAX_DURATION, Math.max(MIN_DURATION, distance * 0.6));
         let startTime = null;
 
         function step(now) {
